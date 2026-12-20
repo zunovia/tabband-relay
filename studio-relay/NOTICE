@@ -1,0 +1,8 @@
+studio-relay
+Copyright 2026 Sur Communication Inc.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product talks to the HTTP API of ACE Music V1 Flash but contains none of its code.
+Third-party works that are built into the binaries, with their license texts, are listed
+in THIRD-PARTY-NOTICES.

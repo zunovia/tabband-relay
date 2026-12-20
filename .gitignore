@@ -1,0 +1,4 @@
+studio-relay/dist/
+*.exe
+*.test
+*.out

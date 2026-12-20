@@ -1,0 +1,6 @@
+dist/
+*.exe
+*.test
+*.out
+pair-qr.png
+coverage.txt

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "description": "Pairing URIs for studio-relay. valid: must parse to exactly the expected parts. invalid: must be refused. The relay (Go, internal/pairing) and the Android app read this same file.",
+  "valid": [
+    {
+      "name": "one IPv4 host, with a PC name",
+      "uri": "studiorelay://pair?v=1&h=192.168.1.20&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG&n=DESKTOP-ABC",
+      "expected": {"v": 1, "hosts": ["192.168.1.20"], "port": 23800, "code": "0123456789abcdefghijkl", "pin": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "name": "DESKTOP-ABC"}
+    },
+    {
+      "name": "three hosts including an escaped IPv6 ULA, name with a space and Japanese",
+      "uri": "studiorelay://pair?v=1&h=192.168.1.20,10.0.0.5,fd00%3A%3A1&p=23805&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG&n=My%20PC%20%E3%83%86%E3%82%B9%E3%83%88",
+      "expected": {"v": 1, "hosts": ["192.168.1.20", "10.0.0.5", "fd00::1"], "port": 23805, "code": "0123456789abcdefghijkl", "pin": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "name": "My PC テスト"}
+    },
+    {
+      "name": "no name (n is optional), parameters in another order",
+      "uri": "studiorelay://pair?f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG&c=0123456789abcdefghijkl&p=23809&h=172.16.0.9&v=1",
+      "expected": {"v": 1, "hosts": ["172.16.0.9"], "port": 23809, "code": "0123456789abcdefghijkl", "pin": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "name": ""}
+    },
+    {
+      "name": "four hosts (the maximum)",
+      "uri": "studiorelay://pair?v=1&h=192.168.0.2,10.1.1.1,100.64.0.7,169.254.3.4&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG&n=pc",
+      "expected": {"v": 1, "hosts": ["192.168.0.2", "10.1.1.1", "100.64.0.7", "169.254.3.4"], "port": 23800, "code": "0123456789abcdefghijkl", "pin": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "name": "pc"}
+    }
+  ],
+  "invalid": [
+    {"uri": "studiorelay://pair?v=2&h=192.168.1.20&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "unsupported version (v must be 1)"},
+    {"uri": "studiorelay://pair?h=192.168.1.20&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "v is missing"},
+    {"uri": "studiorelay://pair?v=1&h=192.168.1.20&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEF", "reason": "f has 42 characters, a pin has 43"},
+    {"uri": "studiorelay://pair?v=1&h=192.168.1.20&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFGH", "reason": "f has 44 characters, a pin has 43"},
+    {"uri": "studiorelay://pair?v=1&h=192.168.1.20&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEF=", "reason": "f has base64 padding or a character outside base64url"},
+    {"uri": "studiorelay://pair?v=1&h=192.168.1.20&p=70000&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "p is above 65535"},
+    {"uri": "studiorelay://pair?v=1&h=192.168.1.20&p=0&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "p is 0"},
+    {"uri": "studiorelay://pair?v=1&h=192.168.1.20&p=23800abc&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "p is not a plain number"},
+    {"uri": "studiorelay://pair?v=1&h=&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "h is empty"},
+    {"uri": "studiorelay://pair?v=1&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "h is missing"},
+    {"uri": "studiorelay://pair?v=1&h=192.168.1.1,10.0.0.1,10.0.0.2,10.0.0.3,10.0.0.4&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "five hosts, the limit is four"},
+    {"uri": "studiorelay://pair?v=1&h=example.com&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "h must hold IP addresses, not names"},
+    {"uri": "studiorelay://pair?v=1&h=192.168.1.20&p=23800&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "c is missing"},
+    {"uri": "studiorelay://pair?v=1&h=192.168.1.20&p=23800&c=0123456789abcdefghijk&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "c has 21 characters, a code has 22"},
+    {"uri": "studiorelay://pair?v=1&h=192.168.1.20&p=23800&c=0123456789abcdefghijkl&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "c appears twice"},
+    {"uri": "http://pair?v=1&h=192.168.1.20&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "wrong scheme"},
+    {"uri": "studiorelay://other?v=1&h=192.168.1.20&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG", "reason": "wrong target (must be pair)"},
+    {"uri": "studiorelay://pair?v=1&h=192.168.1.20&p=23800&c=0123456789abcdefghijkl&f=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG&n=bad%00name", "reason": "n holds a control character"},
+    {"uri": "", "reason": "empty string"}
+  ]
+}

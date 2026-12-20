@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "description": "Self-signed certificate made by studio-relay (internal/certs). pin = base64url(no padding) of SHA-256 over the certificate's SubjectPublicKeyInfo DER. other_pin belongs to a different key and must be rejected.",
+  "cert_pem": "-----BEGIN CERTIFICATE-----\nMIIBqDCCAU+gAwIBAgIQDhybRgPoy3s+w2xYcxMdiTAKBggqhkjOPQQDAjAXMRUw\nEwYDVQQDEwxzdHVkaW8tcmVsYXkwHhcNMjYxMjE4MDEyNzEyWhcNMzYxMjE1MDIy\nNzEyWjAXMRUwEwYDVQQDEwxzdHVkaW8tcmVsYXkwWTATBgcqhkjOPQIBBggqhkjO\nPQMBBwNCAAQUzEIveGJt9nySliPTPCgJyNa4FSvXtNPu1Cab94S4k9PihaeP4qkF\nSzIN3/as2UmbhFyO58huGejSgL8OXxuxo30wezAOBgNVHQ8BAf8EBAMCB4AwEwYD\nVR0lBAwwCgYIKwYBBQUHAwEwDAYDVR0TAQH/BAIwADBGBgNVHREEPzA9ghJzdHVk\naW8tcmVsYXkubG9jYWyCCWxvY2FsaG9zdIcEfwAAAYcQAAAAAAAAAAAAAAAAAAAA\nAYcEwKgBFDAKBggqhkjOPQQDAgNHADBEAiBSSRbvB3Qp3MVcD9mNwyYauIJJrd9E\nz0uHC7/8GhyUggIgW422sUusWbEql8QgzgDk2zRB9j6LxkyyGPkKDaQ3UpY=\n-----END CERTIFICATE-----\n",
+  "pin": "vzojwOwS6eeGoeQ0LPeQoyN72t7l2kSrkkK7xh38cPY",
+  "other_pin": "UFOoYKLbGVbMOSCaxZ2EER2lp_A8EqcK10PATRvMHRc",
+  "san_ips": [
+    "127.0.0.1",
+    "::1",
+    "192.168.1.20"
+  ]
+}
