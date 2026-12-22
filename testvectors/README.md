@@ -40,3 +40,11 @@ The file has two lists:
 - `invalid`: each item has `uri` and `reason`. The parser must refuse every one.
 
 The Go parser is `pairing.ParseURI` (`internal/pairing`). Spaces in `n` are written `%20` by the relay; readers must also accept `+`.
+
+## relay_id.json
+
+The identifier the relay announces over mDNS (DNS-SD, service `_studiorelay._tcp`), so the app can find the PC again after its IP address changes.
+
+`relay_id` = the first 16 characters of base64url (no `=`) of `SHA-256(UTF-8("studiorelay-id:" + pin))`, where `pin` is the certificate pin (the `f` value of the pairing URI). The relay uses it as the DNS-SD instance name and as the TXT entry `id=<relay_id>` (the only other TXT entry is `v=1`). The app computes it from the pin it stored when it paired, and accepts only an advertisement with the same id. The id is only a hint; the app still checks the certificate pin in TLS before it sends anything.
+
+`cases` has `name`, `pin` and `relay_id`. The Go test is `internal/mdns` (`TestRelayIDVectors`); the app's test should read the same file.

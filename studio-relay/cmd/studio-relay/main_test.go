@@ -33,8 +33,10 @@ func TestVersionAndUsage(t *testing.T) {
 	if code, out, _ := runCLI("", "version"); code != 0 || !strings.HasPrefix(out, "studio-relay ") {
 		t.Errorf("version: %d %q", code, out)
 	}
-	if code, _, e := runCLI(""); code != 2 || !strings.Contains(e, "Usage") {
-		t.Errorf("no args: %d", code)
+	// No arguments starts the app form (it opens a browser), so it is not run here;
+	// see TestAppRunsAndStops. The help text must describe it.
+	if code, out, _ := runCLI("", "help"); code != 0 || !strings.Contains(out, "studio-relay app") || !strings.Contains(out, "--no-mdns") {
+		t.Errorf("help: %d %q", code, out)
 	}
 	if code, _, _ := runCLI("", "bogus"); code != 2 {
 		t.Errorf("unknown command: %d", code)

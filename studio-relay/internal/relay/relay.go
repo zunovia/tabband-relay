@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"sync"
 	"time"
 
 	"studiorelay/internal/auth"
@@ -74,6 +75,32 @@ type Relay struct {
 	log *slog.Logger
 	srv *http.Server
 	ln  net.Listener
+
+	ipMu   sync.RWMutex
+	curIPs []net.IP // nil until SetIPs; then these replace IPs in new pairing URIs
+}
+
+// CurrentIPs are the addresses new pairing URIs carry: the ones given to SetIPs,
+// or the ones the relay started with.
+func (r *Relay) CurrentIPs() []net.IP {
+	r.ipMu.RLock()
+	defer r.ipMu.RUnlock()
+	if r.curIPs != nil {
+		return r.curIPs
+	}
+	return r.IPs
+}
+
+// SetIPs replaces the addresses used in pairing URIs made from now on (the
+// computer's address changed while the relay was running). The certificate is
+// not made again: phones check its public key pin, not the address in it.
+func (r *Relay) SetIPs(ips []net.IP) {
+	r.ipMu.Lock()
+	defer r.ipMu.Unlock()
+	if ips == nil {
+		ips = []net.IP{}
+	}
+	r.curIPs = ips
 }
 
 // Start prepares everything and begins listening (call Serve to accept).
@@ -212,7 +239,7 @@ func (r *Relay) OpenPairing() (pairing.URI, time.Time, error) {
 // URIFor builds the pairing URI for a code.
 func (r *Relay) URIFor(code string) pairing.URI {
 	hosts := make([]string, 0, pairing.MaxHosts)
-	for _, ip := range r.IPs {
+	for _, ip := range r.CurrentIPs() {
 		if len(hosts) == pairing.MaxHosts {
 			break
 		}

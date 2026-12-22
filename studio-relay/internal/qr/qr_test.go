@@ -2,6 +2,7 @@ package qr
 
 import (
 	"bytes"
+	"fmt"
 	"image/png"
 	"strings"
 	"testing"
@@ -109,5 +110,32 @@ func TestPNGMatchesMatrix(t *testing.T) {
 func TestEmpty(t *testing.T) {
 	if _, err := Matrix(""); err == nil {
 		t.Error("empty text must fail")
+	}
+}
+
+func TestSVG(t *testing.T) {
+	m, err := Matrix("studiorelay://pair?v=1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := SVG(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(b)
+	if !strings.HasPrefix(s, "<svg ") || !strings.HasSuffix(s, "</svg>") {
+		t.Fatalf("not an svg: %.60s", s)
+	}
+	for _, bad := range []string{"<script", "style=", "href"} {
+		if strings.Contains(s, bad) {
+			t.Errorf("svg contains %q", bad)
+		}
+	}
+	size := len(m) + 2*Quiet
+	if !strings.Contains(s, fmt.Sprintf(`viewBox="0 0 %d %d"`, size, size)) {
+		t.Errorf("viewBox does not match size %d", size)
+	}
+	if _, err := SVG(nil); err == nil {
+		t.Error("empty matrix must fail")
 	}
 }

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>TABband relay</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg?k={{K}}">
+<link rel="stylesheet" href="/app.css?k={{K}}">
+</head>
+<body>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+<main>
+  <header class="brand">
+    <img class="logo" src="/logo.svg?k={{K}}" alt="" width="64" height="64">
+    <div>
+      <p class="wordmark">TAB<span>band</span></p>
+      <h1 id="title" class="subtitle"></h1>
+    </div>
+  </header>
+
+  <section id="pair-card" class="card hero">
+    <h2 id="pair-head"></h2>
+    <ol class="steps">
+      <li><span class="num">1</span><span id="step1"></span></li>
+      <li><span class="num">2</span><span id="step2"></span></li>
+    </ol>
+    <div id="qr-box" class="qr-box">
+      <img id="qr" alt="" width="360" height="360">
+    </div>
+    <p id="remaining" class="remaining"></p>
+    <p id="expired" class="msg" role="status"></p>
+    <p id="pair-msg" class="msg" role="status"></p>
+    <button id="renew" type="button" class="primary"></button>
+    <details class="fallback">
+      <summary id="pair-help"></summary>
+      <label for="uri" id="uri-label" class="small"></label>
+      <div class="row">
+        <input id="uri" type="text" readonly spellcheck="false" autocomplete="off">
+        <button id="copy" type="button"></button>
+      </div>
+    </details>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2 id="ace-head"></h2>
+      <p class="status"><span id="ace-dot" class="dot"></span><strong id="ace-state"></strong></p>
+      <p id="ace-hint" class="small"></p>
+    </section>
+
+    <section class="card">
+      <h2 id="phones-head" tabindex="-1"></h2>
+      <p class="big"><strong id="phones-count"></strong></p>
+      <p id="phones-none" class="small" hidden></p>
+      <ul id="phones-list" class="phones"></ul>
+      <p id="phones-msg" class="msg" role="status"></p>
+    </section>
+  </div>
+
+  <section class="card quiet">
+    <button id="stop" type="button" class="danger"></button>
+    <p id="stopped" class="msg" role="status"></p>
+  </section>
+
+  <p id="footer" class="small footer"></p>
+</main>
+<script src="/strings.js?k={{K}}"></script>
+<script src="/app.js?k={{K}}"></script>
+</body>
+</html>

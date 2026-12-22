@@ -141,3 +141,23 @@ func TestStartUsesTheListenAddressForTheURI(t *testing.T) {
 		t.Errorf("URI hosts = %v, want [127.0.0.1]", uri.Hosts)
 	}
 }
+
+// SetIPs changes the addresses of pairing URIs made afterwards; the start-time
+// list stays as it was.
+func TestSetIPsChangesNewURIs(t *testing.T) {
+	r, _ := startForTest(t, Options{})
+	if got := r.URIFor("c").Hosts; len(got) != 1 || got[0] != "127.0.0.1" {
+		t.Fatalf("hosts = %v", got)
+	}
+	r.SetIPs([]net.IP{net.ParseIP("192.168.5.5"), net.ParseIP("10.0.0.7")})
+	if got := r.URIFor("c").Hosts; len(got) != 2 || got[0] != "192.168.5.5" {
+		t.Errorf("hosts after SetIPs = %v", got)
+	}
+	if len(r.IPs) != 1 {
+		t.Error("the start-time list changed")
+	}
+	r.SetIPs(nil) // no address at all
+	if got := r.URIFor("c").Hosts; len(got) != 0 {
+		t.Errorf("hosts with no address = %v", got)
+	}
+}

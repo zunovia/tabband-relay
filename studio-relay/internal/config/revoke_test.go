@@ -155,6 +155,35 @@ func TestDeletedFileMeansNoDevices(t *testing.T) {
 	}
 }
 
+// Read says "could not read" for a broken file (the page must not show "none yet"),
+// and says nothing is wrong for a missing file (no phone has paired yet).
+func TestReadTellsUnreadableFromEmpty(t *testing.T) {
+	dir := t.TempDir()
+	s, _ := Open(dir, nil)
+	if devs, err := s.Read(); err != nil || len(devs) != 0 {
+		t.Fatalf("no file: %v %v", devs, err)
+	}
+	if _, err := s.Add("a", hashOf('a')); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, DevicesFile)
+	if err := os.WriteFile(path, []byte("{not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if devs, err := s.Read(); err == nil || len(devs) != 0 {
+		t.Fatalf("broken file: %v %v, want an error and no devices", devs, err)
+	}
+	if got := s.List(); len(got) != 0 {
+		t.Errorf("List on a broken file = %v", got)
+	}
+	if err := os.WriteFile(path, []byte(`{"version":1,"devices":[{"id":"01020304","name":"x","token_sha256":"`+hashOf('a')+`"}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if devs, err := s.Read(); err != nil || len(devs) != 1 {
+		t.Errorf("repaired: %v %v", devs, err)
+	}
+}
+
 // Same-size rewrite inside one timestamp tick must still be noticed.
 func TestSameSizeSwapIsNoticed(t *testing.T) {
 	dir := t.TempDir()

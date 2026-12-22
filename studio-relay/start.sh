@@ -1,5 +1,6 @@
 #!/bin/sh
-# Starts the relay and shows the pairing QR code. Press Ctrl+C to stop.
+# Starts the TABband relay. Your browser opens a page with the QR code to scan in the TABband app.
+# Stop it with the "Stop the relay" button on that page (or Ctrl+C here).
 cd "$(dirname "$0")" || exit 1
 
 case "$(uname -s)" in
@@ -21,8 +22,11 @@ if [ ! -x "$exe" ]; then
   echo "Run ./build.sh first to make it."
   exit 1
 fi
-"$exe" serve --pair
+"$exe" app
 status=$?
-echo
-echo "The relay stopped (exit code $status)."
+# exit code 0 also means "it was already running, the page was opened again": say nothing then
+if [ "$status" -ne 0 ]; then
+  echo
+  echo "The relay stopped with an error (exit code $status)."
+fi
 exit $status

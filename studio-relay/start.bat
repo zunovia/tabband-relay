@@ -1,12 +1,12 @@
 @echo off
-rem Starts the relay and shows the pairing QR code. Double-click this file.
-rem Close the window (or press Ctrl+C) to stop the relay.
+rem Starts the TABband relay. Double-click this file.
+rem Your browser opens a page with the QR code to scan in the TABband app.
+rem There is no window to keep open: use the "Stop the relay" button on that page to stop it.
 setlocal
 cd /d "%~dp0"
-chcp 65001 >nul
 set "ARCH=amd64"
 if /I "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "ARCH=arm64"
-set "EXE=dist\studio-relay-windows-%ARCH%.exe"
+set "EXE=dist\tabband-relay-windows-%ARCH%.exe"
 if not exist "%EXE%" (
   echo "%EXE%" was not found.
   echo Run build.bat first to make it.
@@ -14,6 +14,4 @@ if not exist "%EXE%" (
   pause
   exit /b 1
 )
-"%EXE%" serve --pair
-echo.
-pause
+start "" "%EXE%"

@@ -374,13 +374,21 @@ func hasID(devs []Device, id string) bool {
 
 // List returns the devices, oldest first. If the file cannot be read it is empty.
 func (s *Store) List() []Device {
+	out, _ := s.Read()
+	return out
+}
+
+// Read is List that also says whether devices.json could be read (a missing
+// file is an empty list, not an error). On an error the list is empty: the
+// relay refuses every phone then, and a page can say so instead of "none yet".
+func (s *Store) Read() ([]Device, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	_ = s.refreshLocked()
+	err := s.refreshLocked()
 	out := make([]Device, len(s.devices))
 	copy(out, s.devices)
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Created.Before(out[j].Created) })
-	return out
+	return out, err
 }
 
 // Count is the number of paired devices.
@@ -511,15 +519,32 @@ func Reset(dir string) error {
 // network drives); there tryLockFile reports an error and the write is refused
 // rather than done without a lock.
 func lockDir(dir string) (func(), error) {
-	path := filepath.Join(dir, LockFile)
-	deadline := time.Now().Add(lockWait)
+	return lockNamed(dir, LockFile, lockWait)
+}
+
+// AppLockFile is the lock taken while the app form decides whether it is the
+// only one running and writes app.json. It is separate from LockFile because
+// the relay opens its Store (which takes LockFile) inside that window.
+const AppLockFile = "app.lock"
+
+// LockApp takes the exclusive OS lock on app.lock in dir, waiting up to wait.
+// The returned function releases it (it is safe to call more than once). Like
+// devices.lock, the file is never deleted and the OS frees the lock if the
+// holder dies.
+func LockApp(dir string, wait time.Duration) (func(), error) {
+	return lockNamed(dir, AppLockFile, wait)
+}
+
+func lockNamed(dir, name string, wait time.Duration) (func(), error) {
+	path := filepath.Join(dir, name)
+	deadline := time.Now().Add(wait)
 	for {
 		f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
 		if err == nil {
 			ok, lerr := tryLockFile(f)
 			if lerr != nil {
 				_ = f.Close()
-				return nil, fmt.Errorf("config: could not lock %s: %w", DevicesFile, lerr)
+				return nil, fmt.Errorf("config: could not lock %s: %w", name, lerr)
 			}
 			if ok {
 				var once sync.Once
@@ -537,7 +562,7 @@ func lockDir(dir string) (func(), error) {
 		}
 		// Busy (another writer), or the open failed for a moment (a virus scanner on Windows).
 		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("config: could not lock %s (another studio-relay is writing): %w", DevicesFile, err)
+			return nil, fmt.Errorf("config: could not lock %s (another studio-relay is writing): %w", name, err)
 		}
 		time.Sleep(lockPoll)
 	}

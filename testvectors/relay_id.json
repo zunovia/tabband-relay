@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "description": "relay_id = first 16 characters of base64url (no padding) of SHA-256 over the UTF-8 bytes of \"studiorelay-id:\" followed by the certificate pin (the f value of the pairing URI). The relay announces it over mDNS as the instance name of _studiorelay._tcp.local. and as the TXT entry id=<relay_id>; the app looks for the id it computes from the pin it has stored. Computed independently with Python hashlib.",
+  "service_type": "_studiorelay._tcp",
+  "txt": [
+    "id=<relay_id>",
+    "v=1"
+  ],
+  "cases": [
+    {
+      "name": "pin of pin.json",
+      "pin": "vzojwOwS6eeGoeQ0LPeQoyN72t7l2kSrkkK7xh38cPY",
+      "relay_id": "e0qlJcoC7seZPfim"
+    },
+    {
+      "name": "other_pin of pin.json",
+      "pin": "UFOoYKLbGVbMOSCaxZ2EER2lp_A8EqcK10PATRvMHRc",
+      "relay_id": "tBwhfWCWoxPiKAQk"
+    },
+    {
+      "name": "sequential characters (43)",
+      "pin": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFG",
+      "relay_id": "744dun5ULwq2Dgzt"
+    }
+  ]
+}

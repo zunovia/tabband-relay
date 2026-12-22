@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="TABband">
+<rect width="512" height="512" rx="112" fill="#07080C"/>
+<circle cx="318" cy="322" r="98" fill="#8CC0FF"/>
+<g stroke="#07080C" stroke-width="10"><line x1="200" y1="247" x2="440" y2="247"/><line x1="200" y1="277" x2="440" y2="277"/><line x1="200" y1="307" x2="440" y2="307"/><line x1="200" y1="337" x2="440" y2="337"/><line x1="200" y1="367" x2="440" y2="367"/><line x1="200" y1="397" x2="440" y2="397"/></g>
+<rect x="196" y="132" width="80" height="288" rx="40" fill="#2F7BFF" stroke="#07080C" stroke-width="12"/>
+<rect x="92" y="92" width="288" height="80" rx="40" fill="#2F7BFF"/>
+</svg>

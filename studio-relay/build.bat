@@ -5,7 +5,7 @@ rem (its name contains "ACE").
 rem Needs Go 1.27 or newer (on PATH, or the copy in ..\.tools\go).
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
-if not defined VERSION set "VERSION=0.1.0"
+if not defined VERSION set "VERSION=0.2.0"
 
 where go >nul 2>nul
 if errorlevel 1 (
@@ -27,6 +27,8 @@ if not exist dist mkdir dist
 if not exist dist\dev mkdir dist\dev
 rem older builds put the mock next to the relay
 del /q dist\mockace-* >nul 2>nul
+rem old builds must not stay among what is handed out (renamed or dropped targets)
+del /q dist\studio-relay-* dist\tabband-relay-* dist\dev\mockace-* >nul 2>nul
 
 set "FAILED=0"
 copy /y THIRD-PARTY-NOTICES dist\THIRD-PARTY-NOTICES >nul
@@ -49,6 +51,15 @@ for %%T in (windows-amd64 windows-arm64 darwin-arm64 darwin-amd64 linux-amd64 li
       if errorlevel 1 set "FAILED=1"
     )
   )
+)
+rem The windowed build (no console window; it logs to relay.log in the settings folder).
+rem Started with no arguments it opens the app page. Same program, different Windows subsystem.
+set "GOOS=windows"
+for %%A in (amd64 arm64) do (
+  set "GOARCH=%%A"
+  echo building dist\tabband-relay-windows-%%A.exe ^(windowed^)
+  go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=%VERSION%" -o "dist\tabband-relay-windows-%%A.exe" ./cmd/studio-relay
+  if errorlevel 1 set "FAILED=1"
 )
 if "%FAILED%"=="1" (
   echo Build failed.

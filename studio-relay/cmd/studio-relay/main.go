@@ -31,12 +31,16 @@ var version = "dev"
 const usage = `studio-relay - lets your phone reach ACE Music on this computer (same Wi-Fi)
 
 Usage:
-  studio-relay serve   [--listen :23800] [--upstream URL] [--pair] [--config DIR] [--log-level info]
+  studio-relay                     same as "studio-relay app"
+  studio-relay app     [--listen ADDR] [--upstream URL] [--config DIR] [--no-mdns] [--no-browser] [--log-level info]
+  studio-relay serve   [--listen :23800] [--upstream URL] [--pair] [--config DIR] [--no-mdns] [--log-level info]
   studio-relay devices [--config DIR]
   studio-relay revoke  <id> [--config DIR]
   studio-relay reset   [--yes] [--config DIR]
   studio-relay version
 
+app      Start the relay and open a page on this computer (QR code, ACE Music state,
+         stop button). If it is already running, just open that page.
 serve    Start the relay. With --pair (or when no phone is paired yet) it opens a
          10-minute pairing window and shows a QR code.
 devices  List paired phones.
@@ -50,10 +54,12 @@ func main() {
 
 func run(args []string, stdout, stderr io.Writer, stdin io.Reader) int {
 	if len(args) == 0 {
-		fmt.Fprint(stderr, usage)
-		return 2
+		// Double-click / Store start: the app form.
+		return cmdApp(nil, stdout, stderr)
 	}
 	switch args[0] {
+	case "app":
+		return cmdApp(args[1:], stdout, stderr)
 	case "serve":
 		return cmdServe(args[1:], stdout, stderr)
 	case "devices":
@@ -96,6 +102,7 @@ func cmdServe(args []string, stdout, stderr io.Writer) int {
 	pair := fs.Bool("pair", false, "open the pairing window and show the QR code")
 	cfgFlag := fs.String("config", "", "settings folder")
 	logLevel := fs.String("log-level", "info", "debug, info, warn or error")
+	noMDNS := fs.Bool("no-mdns", false, "do not advertise this relay on the local network")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -135,6 +142,14 @@ func cmdServe(args []string, stdout, stderr io.Writer) int {
 	defer stop()
 
 	printBanner(stdout, rl, *upstream)
+	mdnsState, stopMDNS, merr := startMDNS(rl, *listen, *noMDNS, logger)
+	defer stopMDNS()
+	switch {
+	case merr != nil:
+		fmt.Fprintln(stdout, "Automatic discovery (mDNS): not started:", merr)
+	case mdnsState == mdnsOn:
+		fmt.Fprintln(stdout, "Automatic discovery (mDNS): on. App versions that support it can find this computer again if its address changes.")
+	}
 
 	if *pair || rl.Store.Count() == 0 {
 		if refuseWithoutAddress(stderr, rl) {

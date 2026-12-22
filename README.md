@@ -6,7 +6,7 @@ A small relay that lets the Android app **TABband** on your phone use **ACE Musi
 - **Setup guide:** https://surc.online/apps/tabband/setup/
 - **Privacy policy:** https://surc.online/apps/tabband/privacy/
 
-The relay does not stay resident: closing the window (or Ctrl+C) stops it. It talks TLS 1.3 to paired phones only (pinned certificate, one-time pairing code), accepts connections only from private networks, and passes on only the requests needed to make and play songs. It does not change ACE Music's settings or handle model weights. ACE Music is separate software by another developer (https://acemusic.ai).
+Starting it opens a page in your browser with the QR code to scan in the app; the same page shows the status of ACE Music, lists the paired phones (and removes them), and has the button that stops the relay. Closing the browser tab does not stop it, and it never starts by itself when the PC starts. It talks TLS 1.3 to paired phones only (pinned certificate, one-time pairing code), accepts connections only from private networks, and passes on only the requests needed to make and play songs. It does not change ACE Music's settings or handle model weights. ACE Music is separate software by another developer (https://acemusic.ai).
 
 ## 日本語
 
@@ -16,7 +16,7 @@ The relay does not stay resident: closing the window (or Ctrl+C) stops it. It ta
 - **使い方：** https://surc.online/apps/tabband/setup/
 - **プライバシーポリシー：** https://surc.online/apps/tabband/privacy/
 
-中継は常駐しません（窓を閉じるか Ctrl+C で止まります）。詳しい仕組みとコマンドは [studio-relay/README.md](studio-relay/README.md)（日本語）にあります。
+起動すると、ブラウザに QR コードのページが開きます。ACE Music の状態、登録したスマホの一覧と取り消し、「中継を止める」ボタンも、このページにあります。ブラウザのタブを閉じただけでは止まりません。PC の起動時に勝手に動くことはありません。詳しい仕組みとコマンドは [studio-relay/README.md](studio-relay/README.md)（日本語）にあります。
 
 ## Build from source
 

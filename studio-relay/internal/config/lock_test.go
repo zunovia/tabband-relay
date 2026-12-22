@@ -270,3 +270,28 @@ func TestWritersInOtherProcessesLoseNothing(t *testing.T) {
 		t.Fatalf("file has %d devices, want %d", fresh.Count(), want)
 	}
 }
+
+// The app form's start lock excludes a second holder (in the same process too)
+// and does not touch devices.lock.
+func TestLockAppExcludesAndReleases(t *testing.T) {
+	dir := t.TempDir()
+	unlock, err := LockApp(dir, time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LockApp(dir, 50*time.Millisecond); err == nil {
+		t.Error("a second holder got the lock")
+	}
+	other, err := lockDir(dir)
+	if err != nil {
+		t.Fatalf("devices.lock was blocked by the app lock: %v", err)
+	}
+	other()
+	unlock()
+	unlock() // safe twice
+	again, err := LockApp(dir, time.Second)
+	if err != nil {
+		t.Fatalf("not released: %v", err)
+	}
+	again()
+}

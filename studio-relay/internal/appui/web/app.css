@@ -1,0 +1,101 @@
+/* TABband's colours: the logo's black and blues, the app's violet accent. */
+:root {
+  color-scheme: dark;
+  --bg: #07080c; --card: rgba(22, 24, 34, 0.78); --line: rgba(140, 192, 255, 0.16);
+  --fg: #eef0f6; --muted: #a3a9ba; --blue: #2f7bff; --sky: #8cc0ff; --violet: #b69cff;
+  --ok: #3dd68c; --warn: #f0b54a; --bad: #ff8a80;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; color: var(--fg); background: var(--bg); overflow-x: hidden;
+  font: 17px/1.65 system-ui, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+}
+.glow { position: fixed; z-index: 0; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(90px); opacity: 0.35; pointer-events: none; }
+.glow-a { top: -25vmax; left: -20vmax; background: radial-gradient(circle, var(--blue), transparent 65%); }
+.glow-b { bottom: -30vmax; right: -25vmax; background: radial-gradient(circle, var(--violet), transparent 65%); }
+main { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 28px 18px 48px; }
+
+.brand { display: flex; align-items: center; gap: 16px; margin: 4px 0 24px; }
+.logo { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 8px 28px rgba(47, 123, 255, 0.35); }
+.wordmark { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.wordmark span { background: linear-gradient(90deg, var(--sky), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.subtitle { margin: 2px 0 0; font-size: 0.95rem; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin: 0 0 16px;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+.hero { padding: 24px; border-color: rgba(140, 192, 255, 0.28); }
+h2 { margin: 0 0 12px; font-size: 1.15rem; font-weight: 700; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid .card { margin: 0; }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+.grid + .card { margin-top: 16px; }
+
+.steps { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.steps li { display: flex; gap: 12px; align-items: flex-start; }
+.num {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px;
+  font-size: 0.9rem; font-weight: 700; color: #07080c; background: linear-gradient(135deg, var(--sky), var(--violet));
+}
+
+.qr-box {
+  display: flex; justify-content: center; margin: 8px auto 12px; padding: 18px; max-width: 420px;
+  background: #fff; border-radius: 18px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 0 60px rgba(47, 123, 255, 0.45);
+}
+.qr-box img { width: 100%; max-width: 380px; height: auto; image-rendering: pixelated; }
+.qr-box[hidden], #pair-msg:empty, #expired:empty, #phones-msg:empty, #stopped:empty, #ace-hint:empty { display: none; }
+.remaining { margin: 4px 0 14px; text-align: center; font-size: 1.05rem; font-weight: 600; color: var(--sky); }
+.msg { margin: 8px 0 12px; }
+.small { font-size: 0.9rem; color: var(--muted); }
+.big { margin: 0; font-size: 2.2rem; font-weight: 800; line-height: 1.2; }
+.status { margin: 0 0 6px; font-size: 1.15rem; }
+
+.fallback { margin-top: 16px; }
+.fallback summary { cursor: pointer; color: var(--muted); font-size: 0.92rem; }
+.fallback summary:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; border-radius: 6px; }
+.row { display: flex; gap: 8px; margin: 6px 0 0; }
+input[type=text] {
+  flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px;
+  font: 0.85rem ui-monospace, Consolas, monospace; color: var(--fg); background: rgba(0, 0, 0, 0.35);
+}
+
+button {
+  font: inherit; font-weight: 600; min-height: 48px; padding: 10px 20px; border-radius: 14px; cursor: pointer;
+  color: var(--fg); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line);
+  transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
+}
+button:hover { filter: brightness(1.12); }
+button:active { transform: translateY(1px); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+/* white text on the gradient: 5.7:1 at the left end, 6.5:1 at the right (AA needs 4.5:1) */
+button.primary {
+  width: 100%; border: 0; color: #fff; background: linear-gradient(90deg, #1f5fd6, #5a3fe0);
+  box-shadow: 0 8px 24px rgba(47, 123, 255, 0.35);
+}
+.phones { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+/* A phone's name is whatever the phone sent (up to 64 characters, maybe with no spaces):
+   every place that shows it must be allowed to break anywhere, and min-width: 0 lets
+   the grid and list items shrink below their content. */
+.grid .card, .phones li { min-width: 0; }
+.phones li { padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: rgba(0, 0, 0, 0.25); }
+.phone-name { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.phone-dates { margin: 0; overflow-wrap: anywhere; }
+.phone-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.phone-confirm { margin: 8px 0 0; overflow-wrap: anywhere; }
+.phones-error { color: var(--bad); }
+h2[tabindex="-1"]:focus-visible { outline: 3px solid var(--sky); outline-offset: 4px; border-radius: 6px; }
+button.btn-sm { min-height: 44px; padding: 8px 16px; font-size: 0.95rem; }
+button.revoke { color: var(--bad); border-color: rgba(255, 138, 128, 0.45); background: transparent; }
+button.danger { width: 100%; color: var(--bad); border-color: rgba(255, 138, 128, 0.45); background: transparent; }
+.quiet { background: rgba(22, 24, 34, 0.5); box-shadow: none; }
+
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; vertical-align: middle; background: var(--muted); }
+.dot.ok { background: var(--ok); box-shadow: 0 0 12px var(--ok); }
+.dot.warn { background: var(--warn); box-shadow: 0 0 12px var(--warn); }
+.dot.bad { background: var(--bad); box-shadow: 0 0 12px var(--bad); }
+.footer { margin: 20px 4px 0; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
+@media (forced-colors: active) { .wordmark span { color: CanvasText; background: none; } .glow { display: none; } }
